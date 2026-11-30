@@ -999,7 +999,7 @@ const hzPill = h => `<span class="haz ${hzClass(h)}" title="Hazard level">${esc(
 
 /* ---------- state + sync ---------- */
 const LS = "wm-guide-v1";
-const SEED = {"moons":{"Asteroid-13":{"u":1,"v":1},"Junic":{"u":1,"v":1},"Infernis":{"u":1,"v":1},"Motra":{"u":1,"v":1},"Fission-C":{"u":1},"Oldred":{"u":1},"Galetry":{"u":1,"v":1},"MorvDonalds":{"u":1},"Repress":{"u":1},"Crowd":{"u":1},"Atlantica":{"u":1},"Narcotic":{"u":1},"Dreck":{"u":1},"Chasm":{"u":1},"Etern":{"u":1},"Gratar":{"u":1},"Roart":{"u":1},"Thalasso":{"u":1},"Lecaro":{"u":1},"Acidir":{"u":1},"Trite":{"u":1},"Duckstroid-14":{"u":1}},"found":{"Asteroid-13>Junic":1,"Motra>Fission-C":1,"Motra>Oldred":1},"goals":{},"t":0};
+const SEED = {"moons":{"Asteroid-13":{"u":1,"v":1},"Junic":{"u":1,"v":1},"Infernis":{"u":1,"v":1},"Motra":{"u":1,"v":1},"Fission-C":{"u":1},"Oldred":{"u":1},"Galetry":{"u":1,"v":1},"MorvDonalds":{"u":1},"Repress":{"u":1},"Crowd":{"u":1},"Atlantica":{"u":1},"Narcotic":{"u":1},"Dreck":{"u":1},"Chasm":{"u":1},"Etern":{"u":1},"Gratar":{"u":1},"Roart":{"u":1},"Thalasso":{"u":1},"Lecaro":{"u":1},"Acidir":{"u":1},"Trite":{"u":1},"Duckstroid-14":{"u":1},"Filitrios":{"u":1},"Vindict":{"u":1},"Polarus":{"u":1}},"found":{"Asteroid-13>Junic":1,"Motra>Fission-C":1,"Motra>Oldred":1,"Acidir>Junic":1},"goals":{},"t":0};
 let state = load();
 let db = null, crewDoc = null, writing = false, pending = false, lastRemote = 0;
 function load(){
