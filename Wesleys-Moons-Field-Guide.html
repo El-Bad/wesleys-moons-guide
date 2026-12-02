@@ -489,6 +489,9 @@ svg .node.locked .tinfo{opacity:.75}
 .craftguide .rs{color:var(--muted)}
 .recipe .chip{font-size:11.5px;padding:0 5px}
 .craftguide{margin:0 0 12px}
+.craftguide summary{cursor:pointer;list-style:none}.craftguide summary::-webkit-details-marker{display:none}
+.craftguide summary h2{display:inline}.craftguide summary::after{content:" ▸ show";font:600 12px var(--font-mono);color:var(--accent)}
+.craftguide[open] summary::after{content:" ▾ hide"}
 .craftguide h2{font-size:17px;margin:0 0 6px}
 .craftguide h3{font:600 12px var(--font-mono);text-transform:uppercase;letter-spacing:.08em;margin:12px 0 4px;color:var(--accent)}
 .craftguide table{width:100%;border-collapse:collapse;font-size:13px}
@@ -1226,7 +1229,7 @@ function recipeTiles(r){
 }
 function recipeHtml(r){
   return `<div class="recipe"><div class="rh">Recipe${r.yield > 1 ? ` · makes ${r.yield}` : ""}</div>
-    <div><b>Craft at:</b> ${r.at.length === 1 ? `<b>${esc(r.at[0])} only</b> <span class="rs">(${esc(STATION[r.at[0]].split(": ")[1])})</span>` : `Gratar or Galetry fabricator <span class="rs">(see "How crafting works" above the list)</span>`}</div>
+    <div><b>Craft at:</b> ${r.at.length === 1 ? `<b>${esc(r.at[0])} only</b> <span class="rs">(${esc(STATION[r.at[0]].split(": ")[1])})</span>` : `Gratar or Galetry fabricator <a href="#item-uses" class="rs" data-craftguide>(how crafting works)</a>`}</div>
     ${recipeTiles(r)}
     <ul>${r.cost.map(([q, res]) => matLine(q, res)).join("")}</ul></div>`;
 }
@@ -1236,21 +1239,42 @@ function ingredientHtml(x){
   const uses = C.recipes.filter(r => r.cost.some(([q, n]) => n === res)).map(r => r.n);
   return `<div class="recipe"><div class="rh">Material: ${esc(res)}</div><div class="rf">Used in: ${uses.map(esc).join(", ")}</div></div>`;
 }
-function craftGuide(){
+const BOARD = {
+  "Plastic stock": [["Fission-C", "Filitrios", "Cubatres"], ["Oldred", "Hyve", "Centrus", "Trite"]],
+  "Steel": [["Gratar", "Oldred", "Release"], ["Narcotic", "Extort", "Trite"]],
+  "Lithium": [["Dreck", "Core"], ["Lecaro", "Infernis"]],
+  "Rubber": [["Oldred"], ["Alcatras", "Fission-C", "Utril", "Filitrios", "basically everywhere"]],
+  "Circuit board": [["Artifice", "Cosmocos", "Desolation", "Utril"], ["Centrus (not sure)", "Vindict"]],
+  "Copper wiring": [["Asteroid-13", "Trite", "Filitrios", "Utril"], ["Gloom", "Vow"]],
+  "Cables": [["Calist", "Crowd", "Polarus"], ["Repress", "Trite"]],
+  "Chemicals": [["Acidir", "Utril"], ["Fission-C"]]
+};
+function boardList(a){ return a.map(n => M[n] ? moonChip(n) : esc(n)).join(", "); }
+function craftGuide(open){
   const C = window.CRAFT; if (!C) return "";
-  return `<div class="callout craftguide"><h2>How crafting works</h2><ul>
+  return `<details class="callout craftguide" id="craftguide"${open ? " open" : ""}><summary><h2>How crafting works</h2></summary><ul>
     <li><b>Ingredient items</b> are scrap you put into a fabricator instead of selling. Each one adds resources (for example 1 Plastic stock item = 7 Plastic stock).</li>
     <li>There are two fabricators. <b>${esc(STATION.Gratar)}</b>. <b>${esc(STATION.Galetry)}</b>.</li>
     <li>Both machines share one resource pool, and resources stay saved even after you get fired. You can deposit on Gratar and craft on Galetry.</li>
+    <li>Inserted items are used up: you can't take them back out, only spend the resources on recipes. Deposits are stored in the host's save, so they only stick once the game saves (ship takes off, or the host quits from orbit). If the host quits while you're still landed, that day's deposits are lost.</li>
     <li>Gratar is the only place to craft the <b>Operating panel</b>; Galetry is the only place for the <b>Blank floppy disc</b>. Everything else works at both.</li>
     <li>Gratar unlocks from the Gratar videotape (into Galetry's projector) or by logging Cunningham's visit.</li></ul>
+    <h3>Discoveries board (the whiteboard in the ship)</h3>
+    <p class="rs" style="margin:0 0 4px">What the crew wrote down from scans and sightings. The board itself says it "might have inaccuracies". <b>+</b> = good places to look, <b>−</b> = also seen there, but less of it.</p>
+    <table class="board"><thead><tr><th>Resource</th><th>+ Good</th><th>− Less</th></tr></thead><tbody>${C.res.filter(r => BOARD[r]).map(r => `<tr><td><b>${esc(r)}</b></td><td>${boardList(BOARD[r][0])}</td><td>${boardList(BOARD[r][1])}</td></tr>`).join("")}</tbody></table>
     <h3>Where to find each material</h3>
     <table><thead><tr><th>Resource</th><th>Ingredient item</th><th>Best moons</th></tr></thead><tbody>${C.res.map(r => (C.ing[r] || []).map((i, k) => `<tr>${k ? "" : `<td rowspan="${C.ing[r].length}"><b>${esc(r)}</b></td>`}<td>${esc(i.n)} <span class="rs">→ ${i.gives} · ${esc(i.w)} lb${i.two ? " · two-handed" : ""}</span></td><td>${i.locs.slice(0, 6).map(locHtml).join(", ")}</td></tr>`).join("")).join("")}</tbody></table>
     <h3>Floppy disc machines (put a Blank floppy disc in, log the disc you get)</h3>
-    <table><thead><tr><th>Machine on</th><th>Where</th><th>Unlocks</th></tr></thead><tbody>${C.floppy.map(([a, w, b]) => `<tr><td>${moonChip(a)}</td><td>${esc(w)}</td><td>${moonChip(b)}</td></tr>`).join("")}</tbody></table></div>`;
+    <table><thead><tr><th>Machine on</th><th>Where</th><th>Unlocks</th></tr></thead><tbody>${C.floppy.map(([a, w, b]) => `<tr><td>${moonChip(a)}</td><td>${esc(w)}</td><td>${moonChip(b)}</td></tr>`).join("")}</tbody></table></details>`;
 }
 
 let itemFilter = {q: "", t: "useful"};
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest("[data-craftguide]"); if (!a) return;
+  e.preventDefault(); itemFilter.t = "Craftable"; itemFilter.q = "";
+  if (location.hash !== "#item-uses") location.hash = "item-uses"; else renderItems();
+  setTimeout(() => { const g = $("#craftguide"); if (g){ g.open = true; window.scrollTo(0, g.getBoundingClientRect().top + scrollY - 120); } }, 120);
+});
 function renderItems(){
   const I = Object.values(window.ITEMS || {});
   const types = [...new Set(I.map(x => x.t))];
@@ -1266,7 +1290,7 @@ function renderItems(){
     <input type="search" id="iq" class="tf" style="margin:0;width:min(280px,100%)" placeholder="Search items…" value="${esc(itemFilter.q)}" aria-label="Search items">
     <div class="seg" role="group" aria-label="Item type">${chip("useful", "Usable & special")}${chip("all", "All")}${types.sort().map(t => chip(t, t)).join("")}</div></div>
     <p style="margin:0 0 8px;font-size:13px;color:var(--muted)">${list.length} items. Most of Wesley's regular scrap has no use besides selling. Descriptions come from the Wesley's Moons and Lethal Company wikis, plus notes from your questions. Pick <b>Craftable</b> for recipes, where to craft and where to find each material.</p>
-    ${itemFilter.t === "Craftable" || itemFilter.t === "Ingredient" ? craftGuide() : ""}<div class="tablewrap"><table class="moons items"><thead><tr><th aria-label="Picture"></th><th>Item</th><th>What it does</th><th>Value</th><th>Weight</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    ${craftGuide(itemFilter.t === "Craftable" || itemFilter.t === "Ingredient" || itemFilter.open)}<div class="tablewrap"><table class="moons items"><thead><tr><th aria-label="Picture"></th><th>Item</th><th>What it does</th><th>Value</th><th>Weight</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   const q = $("#iq"); q.oninput = () => { itemFilter.q = q.value.toLowerCase(); const pos = q.selectionStart; renderItems(); const n = $("#iq"); n.focus(); n.setSelectionRange(pos, pos); };
   $$("#v-items [data-it]").forEach(b => b.onclick = () => { itemFilter.t = b.dataset.it; renderItems(); });
 }
